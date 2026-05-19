@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Tamagochi</title>
+    <style>
+        body {
+            height: 100vh;
+            font-family: 'Courier New', Courier, monospace, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #7aa9ff;
+        }
+
+        header {
+            background-color: #4776ce;
+            padding: 20px;
+            display: flex;
+            justify-content: first baseline;
+            height: 8vh;
+            width: 100%;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-content .img {
+            background-image: url('../static/images/plant.png');
+            background-size: cover;
+            width: 70px;
+            height: 70px;
+            margin-right: 10px;
+        }
+
+        .header-content h1 {
+            margin-top: 30px;
+            color: #fff;
+            font-size: 30px;
+        }
+
+        main {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            height: 80vh;
+        }
+
+        .container-plant {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+        }
+
+        .img-plant {
+            background-image: url('../static/images/plant.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            width: 100%;
+            height: 40vh;
+        }
+
+        .container-plant span {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 24px;
+            color: #fff;
+            width: 300px;
+            height: 30px;
+            background-color: #4776ce;
+        }
+
+        .container-data {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50%;
+        }
+
+        .data-plant {
+            background-color: #f4f8ff;
+            width: 80%;
+            height: 80%;
+            display: flex;
+            padding: 10px;
+            flex-direction: column;
+            align-items: baseline;
+            justify-content: center;
+            border-radius: 15px;
+        }
+
+        .data-header {
+            background-color: #FFB470;
+            width: 100%;
+            height: 10%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .data {
+            display: flex;
+            flex-direction: column;
+            align-items: baseline;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            border: #FFB470 solid 1px;
+            border-radius: 0px 0px 15px 15px;
+        }
+
+        .data-header p {
+            color: #fff;
+            font-size: 20px;
+        }
+
+        .data-item {
+            margin-left: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: baseline;
+            justify-content: center;
+            width: 100%;
+            height: 30%;
+
+        }
+
+
+        .data-item p {
+            margin-bottom: 5px;
+            font-size: 18px;
+            color: #313131;
+        }
+
+        .data-item span {
+            background-color: #FFB470;
+            padding: 5px;
+            border-radius: 5px;
+            font-size: 16px;
+            color: #fff;
+        }
+
+        #lum-plant {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-content">
+            <div class="img"></div>
+            <h1>Plant Tamagochi</h1>
+        </div>
+    </header>
+
+    <main>
+        <div class="container-plant">
+            <div class="img-plant">
+
+            </div>
+            <span id="msg-plant">Estou feliz!</span>
+        </div>
+        <div class="container-data">
+            <div class="data-plant">
+                <div class="data-header">
+                    <p>Dados em tempo real</p>
+                </div>
+                <div class="data">
+                    <div class="data-item">
+                        <p>Temperatura</p>
+                        <span id="temp-plant">29º</span>
+                    </div>
+                    <div class="data-item">
+                        <p>Umidade</p>
+                        <span id="umid-plant">50%</span>
+                    </div>
+                    <div class="data-item">
+                        <p>Luminosidade</p>
+                        <span id="lum-plant">50%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <p>Desenvolvido por Yasmin Mamud</p>
+    </footer>
+
+
+    <script>
+        const ip = "http://SEU_IP_AQUI";
+
+
+        const imagens = {
+            feliz: "planta.png",
+            calor: "hightemp.png",
+            frio: "lowtemp.png",
+            sede: "nowater.png",
+            escura: "lowlight.png",
+            sofrendo: "sofrendo.png",
+            muitaluz: "highlight.png",
+            afogada: "afogada.png"
+        };
+
+        const mensagens = {
+            feliz: "Estou ótima! 🌿",
+            calor: "Tô pegando fogo! 🥵",
+            frio: "Que friozinho... 🥶",
+            sede: "Água, por favor... 💧",
+            escura: "Alguém apagou a luz? 🌑",
+            sofrendo: "Não tô bem não... 😵",
+            muitaluz: "Tá muito claro aqui! 😎",
+            afogada: "Tô me afogando! 😰"
+        };
+
+        function determinarEstado(temp, umid, lum) {
+            let problemas = 0;
+            if (temp > 30 || temp < 10) problemas++;
+            if (umid < 30) problemas++;
+            if (lum < 20) problemas++;
+
+            if (problemas >= 2) return "sofrendo";
+            if (temp > 30) return "calor";
+            if (temp < 10) return "frio";
+            if (umid < 30) return "sede";
+            if (lum < 20) return "escura";
+            return "feliz";
+        }
+
+        function atualizarPlanta(estado) {
+            document.querySelector(".img-plant").style.backgroundImage = `url('${imagens[estado]}')`;
+            document.getElementById("msg-plant").textContent = mensagens[estado];
+        }
+
+        async function buscarDados() {
+            try {
+                const [resTemp, resUmid, resLum] = await Promise.all([
+                    fetch(ip + "/temperatura/qual"),
+                    fetch(ip + "/umidade/qual"),
+                    fetch(ip + "/luminosidade/qual")
+                ]);
+
+                const { temperatura } = await resTemp.json();
+                const { umidade } = await resUmid.json();
+                const { luminosidade } = await resLum.json();
+
+                document.getElementById("temp-plant").textContent = temperatura + "º";
+                document.getElementById("umid-plant").textContent = umidade + "%";
+                document.getElementById("lum-plant").textContent = luminosidade + "%";
+
+                const estado = determinarEstado(temperatura, umidade, luminosidade);
+                atualizarPlanta(estado);
+
+            } catch (erro) {
+                console.error("Erro ao buscar dados do ESP32:", erro);
+            }
+        }
+        buscarDados();
+
+        setInterval(buscarDados, 2 * 60 * 1000);
+    </script>
+</body>
+
+</html>
